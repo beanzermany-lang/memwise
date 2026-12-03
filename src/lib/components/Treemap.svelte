@@ -238,11 +238,12 @@
       ctx.stroke();
     };
     outline(hovered, text, 1.5);
-    outline(
-      nodes.find((n) => n.depth === 1 && n.data.appKey === selectedKey),
-      focus,
-      2.5,
-    );
+    if (selectedKey)
+      outline(
+        nodes.find((n) => n.depth === 1 && n.data.appKey === selectedKey),
+        focus,
+        2.5,
+      );
   }
 
   $effect(() => {

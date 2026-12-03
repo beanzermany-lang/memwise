@@ -19,6 +19,15 @@
 # `quit` can only make memwise *more* careful. The hard limits in guard.rs
 # (system processes, other users' processes) always apply.
 
+# ── memwise ─────────────────────────────────────────────────────────────────
+
+[[process]]
+match = ["memwise"]
+name = "memwise"
+category = "app"
+description = "This app. It reads memory and processor use every two seconds and changes nothing unless you ask it to quit an app."
+quit = "safe"
+
 # ── Operating system ────────────────────────────────────────────────────────
 
 [[process]]

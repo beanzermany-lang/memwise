@@ -101,10 +101,16 @@ impl Knowledge {
     }
 
     pub fn lookup(&self, g: &AppGroup) -> Option<&Entry> {
+        // "python3.13" → "python": drop a trailing version as a last resort.
+        let unversioned = g
+            .binary
+            .trim_end_matches(|c: char| c.is_ascii_digit() || c == '.' || c == '-')
+            .to_string();
         let candidates = [
             g.bundle.as_deref().map(str::to_lowercase),
             Some(g.binary.clone()),
             Some(g.name.to_lowercase()),
+            (!unversioned.is_empty()).then_some(unversioned),
         ];
         candidates
             .iter()
@@ -294,6 +300,11 @@ mod tests {
             (Category::System, QuitPolicy::Never)
         );
         assert_eq!(kt.display_name, "macOS kernel");
+        let py = k.enrich(group(
+            &[proc(20, "python3.13", "/usr/bin/python3.13", true)],
+            Os::Macos,
+        ));
+        assert_eq!(py[0].display_name, "Python");
         let m = by("mystery");
         assert_eq!(
             (m.category, m.quit, m.known),

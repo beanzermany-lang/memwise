@@ -83,6 +83,9 @@ pub struct AppGroup {
 /// Executables that host content for whatever app started them.
 const HELPER_HOSTS: &[&str] = &[
     "msedgewebview2",
+    "webkitwebprocess",
+    "webkitnetworkprocess",
+    "webkitgpuprocess",
     "crashpad_handler",
     "chrome_crashpad_handler",
     "conhost",
@@ -388,8 +391,22 @@ mod tests {
                 200,
             ),
         ];
+        let mut procs = procs;
+        procs.push(p(950, 1, "memwise", Some("/usr/bin/memwise"), 150));
+        procs.push(p(
+            951,
+            950,
+            "WebKitWebProcess",
+            Some("/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1/WebKitWebProcess"),
+            170,
+        ));
         let apps = group(&procs, Os::Linux);
         assert_eq!(find(&apps, "firefox").processes.len(), 3);
+        assert_eq!(
+            find(&apps, "memwise").processes.len(),
+            2,
+            "WebKitGTK helpers join their app"
+        );
         assert!(apps.iter().any(|a| a.key == "name:kthreadd"));
         assert!(apps.iter().any(|a| a.key == "name:kworker/0:1"));
     }
