@@ -1,0 +1,36 @@
+name: Explain a process
+description: Tell memwise what a process is
+labels: ["process info"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name as memwise shows it
+      placeholder: com.docker.backend, OneDrive, tracker-miner-fs-3…
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is it, in one or two plain sentences?
+      description: Why does it use memory or processor? Link official docs if you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: quit
+    attributes:
+      label: Is it safe to quit?
+      options:
+        - safe — a normal app
+        - careful — quitting also stops something else
+        - never — part of the operating system
+    validations:
+      required: true
+  - type: checkboxes
+    id: os
+    attributes:
+      label: Seen on
+      options:
+        - label: macOS
+        - label: Windows
+        - label: Linux
