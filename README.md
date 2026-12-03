@@ -11,7 +11,7 @@ A free and open-source activity monitor for macOS, Windows and Linux that groups
 [![Download for Windows](https://img.shields.io/badge/Download-Windows-1f2329?style=for-the-badge&logo=windows&logoColor=white)](../../releases/latest)
 [![Download for Linux](https://img.shields.io/badge/Download-Linux-1f2329?style=for-the-badge&logo=linux&logoColor=white)](../../releases/latest)
 
-[![CI](https://github.com/OWNER/memwise/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/memwise/actions/workflows/ci.yml)
+[![CI](https://github.com/beanzermany-lang/memwise/actions/workflows/ci.yml/badge.svg)](https://github.com/beanzermany-lang/memwise/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 <img src="docs/media/demo.gif" width="860" alt="memwise showing Google Chrome's 41 processes as one app, explaining it, and quitting it">
@@ -78,7 +78,7 @@ Download the installer for your system from the [latest release](../../releases/
 You need [Rust](https://rustup.rs) 1.95+, Node.js 20+ and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your OS.
 
 ```sh
-git clone https://github.com/OWNER/memwise.git
+git clone https://github.com/beanzermany-lang/memwise.git
 cd memwise
 npm install
 npm run tauri dev       # run the app
