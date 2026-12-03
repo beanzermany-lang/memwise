@@ -126,18 +126,17 @@ pub fn binary_of(p: &Proc, os: Os) -> String {
 }
 
 /// Outermost `X.app` in a path: `/Applications/Google Chrome.app/…/Helper.app/…`
-/// gives `/Applications/Google Chrome.app`.
+/// gives `/Applications/Google Chrome.app`. Works on the text with `/`
+/// (macOS paths always use it), so the result is the same on every OS.
 pub fn outer_bundle(exe: &Path) -> Option<PathBuf> {
-    let mut acc = PathBuf::new();
-    for c in exe.components() {
-        acc.push(c);
-        if c.as_os_str()
-            .to_string_lossy()
-            .to_lowercase()
-            .ends_with(".app")
-        {
-            return Some(acc);
+    let s = exe.to_string_lossy();
+    let mut end = 0;
+    for seg in s.split('/') {
+        end += seg.len();
+        if !seg.is_empty() && seg.to_lowercase().ends_with(".app") {
+            return Some(PathBuf::from(&s[..end]));
         }
+        end += 1; // the '/'
     }
     None
 }
@@ -442,6 +441,21 @@ mod tests {
             Some(PathBuf::from("/Applications/Slack.app"))
         );
         assert_eq!(outer_bundle(Path::new("/usr/bin/node")), None);
+        // Same text on every OS, including Windows where PathBuf uses '\\'.
+        assert_eq!(
+            outer_bundle(Path::new(
+                "/Applications/Google Chrome.app/Contents/MacOS/x"
+            ))
+            .unwrap()
+            .to_string_lossy(),
+            "/Applications/Google Chrome.app"
+        );
+        assert_eq!(
+            outer_bundle(Path::new("/Applications/.app/x"))
+                .unwrap()
+                .to_string_lossy(),
+            "/Applications/.app"
+        );
         let w = p(1, 0, "x", Some(r"C:\a\MsEdgeWebView2.EXE"), 1);
         assert_eq!(binary_of(&w, Os::Windows), "msedgewebview2");
         let n = p(1, 0, "node", Some("/usr/bin/node"), 1);
