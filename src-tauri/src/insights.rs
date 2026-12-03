@@ -22,7 +22,8 @@ pub struct Insight {
     pub app_key: Option<String>,
 }
 
-const GB: f64 = 1_000_000_000.0;
+/// Binary gigabyte, so a 16 GB machine reads "16 GB" like the OS shows it.
+const GB: f64 = 1_073_741_824.0;
 const MAX: usize = 4;
 
 fn gb(b: u64) -> String {
@@ -68,7 +69,7 @@ pub fn analyze(m: &Machine, apps: &[AppView]) -> Vec<Insight> {
             app_key: None,
         });
     }
-    if m.used_swap > 2_000_000_000 {
+    if m.used_swap as f64 > 2.0 * GB {
         out.push(Insight {
             level: if used_share >= 0.8 { Level::Warn } else { Level::Info },
             title: format!("{} is swapped to disk", gb(m.used_swap)),
@@ -167,10 +168,10 @@ mod tests {
 
     fn machine(used_gb: f64, swap_gb: f64) -> Machine {
         Machine {
-            total_memory: 16_000_000_000,
+            total_memory: (16.0 * GB) as u64,
             used_memory: (used_gb * GB) as u64,
             available_memory: 0,
-            total_swap: 8_000_000_000,
+            total_swap: (8.0 * GB) as u64,
             used_swap: (swap_gb * GB) as u64,
             cpu_count: 8,
             cpu_usage: 10.0,
