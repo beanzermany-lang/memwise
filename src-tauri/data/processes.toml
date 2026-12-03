@@ -1,0 +1,458 @@
+# What memwise knows about processes.
+#
+# Every entry is data: add one, run `cargo test knowledge`, open a pull request.
+# See CONTRIBUTING.md → "Explaining a process".
+#
+# Fields
+#   match        names that identify the app: macOS bundle names ("Google Chrome")
+#                and executable names without .exe ("chrome"). Case-insensitive.
+#   name         optional: what people call it, if the program's own name is
+#                cryptic (WINWORD → Microsoft Word). Leave it out to keep the app's name.
+#   category     browser | dev | chat | media | work | background | app | system
+#   description  one or two plain sentences: what it is and why it uses memory
+#   quit         safe    → a normal app; quitting asks it to close like its own menu
+#                careful → quitting stops something else too (syncing, containers…)
+#                never   → part of the operating system; memwise won't offer to quit it
+#   tip          optional, shown when this app is the reason the computer is slow
+#   os           optional: macos, windows, linux (default: all)
+#
+# `quit` can only make memwise *more* careful. The hard limits in guard.rs
+# (system processes, other users' processes) always apply.
+
+# ── Operating system ────────────────────────────────────────────────────────
+
+[[process]]
+match = ["kernel_task"]
+name = "macOS kernel"
+category = "system"
+description = "The core of macOS. It also holds back the CPU when the Mac gets hot, which can look like high usage."
+quit = "never"
+os = ["macos"]
+
+[[process]]
+match = ["WindowServer"]
+name = "WindowServer"
+category = "system"
+description = "Draws everything you see on screen. More windows, displays and animations mean more memory."
+quit = "never"
+tip = "Close windows you don't need and fewer displays at high resolution help."
+os = ["macos"]
+
+[[process]]
+match = ["launchd", "loginwindow", "SystemUIServer", "Dock", "Finder", "ControlCenter", "NotificationCenter", "coreaudiod", "cfprefsd", "distnoted", "opendirectoryd", "configd", "logd", "trustd", "securityd", "syspolicyd"]
+category = "system"
+description = "Part of macOS that keeps the desktop, sound, settings or security running."
+quit = "never"
+os = ["macos"]
+
+[[process]]
+match = ["mds", "mds_stores", "mdworker", "mdworker_shared", "corespotlightd"]
+name = "Spotlight indexing"
+category = "system"
+description = "Builds the search index for Spotlight. Busy after updates or when many files change, then it settles down."
+quit = "never"
+tip = "This is temporary. Leave the Mac on and plugged in for a while."
+os = ["macos"]
+
+[[process]]
+match = ["photoanalysisd", "mediaanalysisd", "photolibraryd"]
+name = "Photos analysis"
+category = "system"
+description = "Finds faces, places and objects in your Photos library. It works when the Mac is idle and stops when you use it."
+quit = "never"
+tip = "This is temporary and pauses while you work."
+os = ["macos"]
+
+[[process]]
+match = ["cloudd", "bird", "fileproviderd"]
+name = "iCloud sync"
+category = "system"
+description = "Keeps iCloud Drive and other iCloud data in sync."
+quit = "never"
+os = ["macos"]
+
+[[process]]
+match = ["backupd"]
+name = "Time Machine"
+category = "system"
+description = "Making a Time Machine backup."
+quit = "never"
+os = ["macos"]
+
+[[process]]
+match = ["com.apple.WebKit.WebContent", "com.apple.WebKit.GPU", "com.apple.WebKit.Networking"]
+name = "Web pages (Safari and apps)"
+category = "system"
+description = "Each open Safari tab, and web views inside other apps, run here."
+quit = "never"
+tip = "Close tabs you don't need in Safari."
+os = ["macos"]
+
+[[process]]
+match = ["System", "Registry", "smss", "csrss", "wininit", "winlogon", "services", "lsass", "fontdrvhost", "LsaIso", "spoolsv", "sihost", "ctfmon", "audiodg", "RuntimeBroker", "dllhost", "taskhostw", "StartMenuExperienceHost", "ShellExperienceHost", "TextInputHost", "SecurityHealthService", "wudfhost", "Secure System"]
+category = "system"
+description = "Part of Windows that keeps sign-in, security, printing, sound or the desktop working."
+quit = "never"
+os = ["windows"]
+
+[[process]]
+match = ["svchost"]
+name = "Service Host"
+category = "system"
+description = "Runs many Windows services at once, such as networking, updates and audio."
+quit = "never"
+os = ["windows"]
+
+[[process]]
+match = ["dwm"]
+name = "Desktop Window Manager"
+category = "system"
+description = "Draws windows, transparency and animations on screen."
+quit = "never"
+os = ["windows"]
+
+[[process]]
+match = ["Memory Compression"]
+name = "Memory Compression"
+category = "system"
+description = "Windows squeezes rarely used memory here instead of writing it to disk. A large number means memory is tight."
+quit = "never"
+tip = "Quit an app you don't need to give Windows room again."
+os = ["windows"]
+
+[[process]]
+match = ["MsMpEng", "NisSrv", "MpDefenderCoreService"]
+name = "Microsoft Defender"
+category = "system"
+description = "Antivirus scanning. Busy after updates or when you download or copy many files."
+quit = "never"
+os = ["windows"]
+
+[[process]]
+match = ["SearchIndexer", "SearchHost", "SearchProtocolHost", "SearchFilterHost"]
+name = "Windows Search"
+category = "system"
+description = "Indexes files for search. Busy after updates or when many files change, then it settles down."
+quit = "never"
+tip = "This is temporary. Leave the PC on for a while."
+os = ["windows"]
+
+[[process]]
+match = ["explorer"]
+name = "Windows Explorer"
+category = "system"
+description = "The taskbar, Start menu and File Explorer windows."
+quit = "careful"
+os = ["windows"]
+
+[[process]]
+match = ["vmmem", "vmmemWSL"]
+name = "WSL or Docker virtual machine"
+category = "dev"
+description = "The Linux virtual machine used by WSL 2 and Docker Desktop. It keeps memory it once needed."
+quit = "never"
+tip = "Run `wsl --shutdown` in a terminal to give the memory back."
+os = ["windows"]
+
+[[process]]
+match = ["systemd", "systemd-journald", "systemd-logind", "systemd-udevd", "dbus-daemon", "dbus-broker", "NetworkManager", "polkitd", "udisksd", "upowerd", "accounts-daemon", "gdm", "gdm-session-worker", "sddm", "lightdm", "Xorg", "Xwayland", "gnome-shell", "plasmashell", "kwin_wayland", "kwin_x11", "pipewire", "pipewire-pulse", "wireplumber", "pulseaudio"]
+category = "system"
+description = "Part of the desktop, sound, network or session that keeps Linux running."
+quit = "never"
+os = ["linux"]
+
+[[process]]
+match = ["tracker-miner-fs-3", "tracker-miner-fs", "baloo_file", "baloo_file_extractor"]
+name = "File search indexing"
+category = "system"
+description = "Indexes files for desktop search. Busy after many files change, then it settles down."
+quit = "never"
+tip = "This is temporary."
+os = ["linux"]
+
+# ── Browsers ────────────────────────────────────────────────────────────────
+
+[[process]]
+match = ["Google Chrome", "chrome", "google-chrome"]
+name = "Google Chrome"
+category = "browser"
+description = "Web browser. Every tab and extension runs in its own process, so memory adds up quickly."
+quit = "safe"
+tip = "Close tabs you don't need, or turn on Memory Saver in Chrome's Performance settings."
+
+[[process]]
+match = ["Microsoft Edge", "msedge", "microsoft-edge"]
+name = "Microsoft Edge"
+category = "browser"
+description = "Web browser. Every tab and extension runs in its own process, so memory adds up quickly."
+quit = "safe"
+tip = "Close tabs you don't need, or turn on Sleeping tabs in Edge's System and performance settings."
+
+[[process]]
+match = ["Firefox", "firefox", "firefox-bin"]
+name = "Firefox"
+category = "browser"
+description = "Web browser. Tabs are shared across a handful of content processes."
+quit = "safe"
+tip = "Close tabs you don't need, or open about:memory and choose Minimize memory usage."
+
+[[process]]
+match = ["Safari"]
+name = "Safari"
+category = "browser"
+description = "Web browser. Pages themselves show up as Web pages (Safari and apps)."
+quit = "safe"
+os = ["macos"]
+
+[[process]]
+match = ["Brave Browser", "brave"]
+name = "Brave"
+category = "browser"
+description = "Web browser. Every tab and extension runs in its own process."
+quit = "safe"
+
+[[process]]
+match = ["Arc"]
+name = "Arc"
+category = "browser"
+description = "Web browser. Every tab and extension runs in its own process."
+quit = "safe"
+
+[[process]]
+match = ["Opera", "opera", "Vivaldi", "vivaldi"]
+category = "browser"
+description = "Web browser. Every tab and extension runs in its own process."
+quit = "safe"
+
+# ── Developer tools ─────────────────────────────────────────────────────────
+
+[[process]]
+match = ["Visual Studio Code", "Code", "code"]
+name = "Visual Studio Code"
+category = "dev"
+description = "Code editor. Extensions and language servers each run in their own process."
+quit = "safe"
+tip = "Disable extensions you don't use for this project, and close unused windows."
+
+[[process]]
+match = ["Cursor", "cursor"]
+name = "Cursor"
+category = "dev"
+description = "Code editor built on VS Code. Extensions and language servers each run in their own process."
+quit = "safe"
+
+[[process]]
+match = ["Docker Desktop", "Docker", "com.docker.backend", "com.docker.build", "com.docker.virtualization", "dockerd"]
+name = "Docker"
+category = "dev"
+description = "Runs containers in a virtual machine that reserves memory up front."
+quit = "careful"
+tip = "Stop containers you don't need, or lower the memory limit in Docker Desktop's Resources settings."
+
+[[process]]
+match = ["node"]
+name = "Node.js"
+category = "dev"
+description = "A JavaScript program: a dev server, a build tool or a script you started."
+quit = "careful"
+
+[[process]]
+match = ["java", "javaw"]
+name = "Java"
+category = "dev"
+description = "A Java program, often a Gradle or Maven build daemon, an IDE helper or Minecraft."
+quit = "careful"
+tip = "Run `gradle --stop` to stop idle Gradle daemons."
+
+[[process]]
+match = ["python", "python3", "pythonw"]
+name = "Python"
+category = "dev"
+description = "A Python program or script you or another app started."
+quit = "careful"
+
+[[process]]
+match = ["rust-analyzer"]
+name = "rust-analyzer"
+category = "dev"
+description = "Rust language server for your editor. Large projects take a lot of memory; the editor restarts it when needed."
+quit = "safe"
+
+[[process]]
+match = ["IntelliJ IDEA", "idea", "idea64", "Android Studio", "studio", "studio64", "PyCharm", "pycharm", "pycharm64", "WebStorm", "webstorm64", "GoLand", "goland64", "Rider", "rider64"]
+category = "dev"
+description = "Code editor that indexes the whole project in memory."
+quit = "safe"
+tip = "Lower the memory limit in Help → Change Memory Settings, or close projects you're not using."
+
+[[process]]
+match = ["Xcode", "Simulator"]
+category = "dev"
+description = "Apple's developer tools and the iOS Simulator."
+quit = "safe"
+os = ["macos"]
+
+[[process]]
+match = ["qemu-system-x86_64", "qemu-system-aarch64", "VirtualBoxVM", "vmware-vmx", "prl_vm_app", "UTM"]
+category = "dev"
+description = "A virtual machine. It keeps the memory you gave it for as long as it runs."
+quit = "careful"
+tip = "Shut down the virtual machine from inside it before quitting."
+
+# ── Chat and meetings ───────────────────────────────────────────────────────
+
+[[process]]
+match = ["Slack", "slack"]
+name = "Slack"
+category = "chat"
+description = "Team chat. Each signed-in workspace adds memory."
+quit = "safe"
+
+[[process]]
+match = ["Discord", "discord"]
+name = "Discord"
+category = "chat"
+description = "Chat and voice. Video, streaming and many servers add memory."
+quit = "safe"
+
+[[process]]
+match = ["Microsoft Teams", "ms-teams", "Teams", "teams"]
+name = "Microsoft Teams"
+category = "chat"
+description = "Chat and meetings. Its web content runs in Microsoft Edge WebView2 processes, counted here."
+quit = "safe"
+
+[[process]]
+match = ["zoom.us", "Zoom", "zoom"]
+name = "Zoom"
+category = "chat"
+description = "Video meetings. Uses a lot during calls, especially with video effects."
+quit = "safe"
+
+[[process]]
+match = ["WhatsApp", "Telegram", "telegram-desktop", "Signal", "signal-desktop", "Messenger", "Skype"]
+category = "chat"
+description = "Messaging app. Long chats with many photos and videos keep more in memory."
+quit = "safe"
+
+# ── Media and games ─────────────────────────────────────────────────────────
+
+[[process]]
+match = ["Spotify", "spotify"]
+name = "Spotify"
+category = "media"
+description = "Music streaming. It also caches songs and artwork."
+quit = "safe"
+
+[[process]]
+match = ["Music", "TV", "Photos", "QuickTime Player", "VLC", "vlc", "mpv"]
+category = "media"
+description = "Plays or browses your music, videos or photos."
+quit = "safe"
+
+[[process]]
+match = ["obs", "obs64", "OBS"]
+name = "OBS Studio"
+category = "media"
+description = "Screen recording and streaming. Scenes and sources stay in memory."
+quit = "careful"
+
+[[process]]
+match = ["Adobe Photoshop 2025", "Adobe Photoshop 2026", "Photoshop", "Adobe Premiere Pro 2025", "Adobe Premiere Pro 2026", "Adobe Premiere Pro", "Final Cut Pro", "DaVinci Resolve", "Resolve", "Blender", "blender"]
+category = "media"
+description = "Photo, video or 3D editing. Open projects and undo history live in memory."
+quit = "safe"
+tip = "Save and close projects you're not working on."
+
+[[process]]
+match = ["steam", "steam_osx", "steamwebhelper"]
+name = "Steam"
+category = "media"
+description = "Game store and library. Its window is a web browser, counted here."
+quit = "safe"
+
+# ── Work ────────────────────────────────────────────────────────────────────
+
+[[process]]
+match = ["Microsoft Word", "WINWORD"]
+name = "Microsoft Word"
+category = "work"
+description = "Office app. Large documents, spreadsheets and mailboxes take more memory."
+quit = "safe"
+
+[[process]]
+match = ["Microsoft Excel", "EXCEL"]
+name = "Microsoft Excel"
+category = "work"
+description = "Office app. Large documents, spreadsheets and mailboxes take more memory."
+quit = "safe"
+
+[[process]]
+match = ["Microsoft PowerPoint", "POWERPNT"]
+name = "Microsoft PowerPoint"
+category = "work"
+description = "Office app. Large documents, spreadsheets and mailboxes take more memory."
+quit = "safe"
+
+[[process]]
+match = ["Microsoft Outlook", "OUTLOOK", "olk"]
+name = "Microsoft Outlook"
+category = "work"
+description = "Office app. Large documents, spreadsheets and mailboxes take more memory."
+quit = "safe"
+
+[[process]]
+match = ["Microsoft OneNote", "ONENOTE"]
+name = "Microsoft OneNote"
+category = "work"
+description = "Office app. Large documents, spreadsheets and mailboxes take more memory."
+quit = "safe"
+
+[[process]]
+match = ["Pages", "Numbers", "Keynote", "Notion", "notion", "Obsidian", "obsidian", "Figma", "figma_agent", "Acrobat", "AcroRd32", "Adobe Acrobat", "Preview", "LibreOffice", "soffice", "soffice.bin"]
+category = "work"
+description = "Documents, notes or design. Large or many open files take more memory."
+quit = "safe"
+
+# ── Background helpers ──────────────────────────────────────────────────────
+
+[[process]]
+match = ["Dropbox", "dropbox"]
+name = "Dropbox"
+category = "background"
+description = "Keeps your Dropbox folder in sync. Large folders take more memory to watch."
+quit = "careful"
+
+[[process]]
+match = ["OneDrive", "onedrive"]
+name = "OneDrive"
+category = "background"
+description = "Keeps your OneDrive folder in sync."
+quit = "careful"
+
+[[process]]
+match = ["Google Drive", "GoogleDriveFS"]
+name = "Google Drive"
+category = "background"
+description = "Keeps Google Drive files available on this computer."
+quit = "careful"
+
+[[process]]
+match = ["Creative Cloud", "Adobe Desktop Service", "AdobeIPCBroker", "CCXProcess", "CoreSync", "Adobe CEF Helper"]
+name = "Adobe Creative Cloud"
+category = "background"
+description = "Adobe's updater, sync and sign-in helpers. They run even when no Adobe app is open."
+quit = "safe"
+tip = "Turn off Launch at login in Creative Cloud's preferences if you rarely use Adobe apps."
+
+[[process]]
+match = ["1Password", "Bitwarden", "bitwarden", "KeePassXC", "keepassxc"]
+category = "background"
+description = "Password manager. Quitting locks it until you open it again."
+quit = "safe"
+
+[[process]]
+match = ["Raycast", "Alfred", "Rectangle", "Magnet", "BetterTouchTool", "PowerToys", "PowerToys.Runner"]
+category = "background"
+description = "A launcher or window helper that stays in the background."
+quit = "safe"

@@ -1,4 +1,6 @@
 pub mod group;
+pub mod insights;
+pub mod knowledge;
 pub mod monitor;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
