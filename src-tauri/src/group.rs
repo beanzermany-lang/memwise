@@ -75,6 +75,8 @@ pub struct AppGroup {
     pub main_pid: u32,
     pub main_start: u64,
     pub own_user: bool,
+    /// Number of processes, even when `processes` is cut short for the UI.
+    pub process_count: usize,
     pub processes: Vec<ProcSummary>,
 }
 
@@ -255,6 +257,7 @@ pub fn group(procs: &[Proc], os: Os) -> Vec<AppGroup> {
                 main_pid: main.pid,
                 main_start: main.start_time,
                 own_user: main.own_user,
+                process_count: processes.len(),
                 processes,
             }
         })

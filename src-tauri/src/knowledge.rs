@@ -151,6 +151,11 @@ impl Knowledge {
 pub fn looks_like_system(path: Option<&str>) -> bool {
     let Some(p) = path else { return false };
     let lower = p.replace('\\', "/").to_lowercase();
+    // Apple's own apps (Music, Photos, Terminal, Safari in its cryptex) live
+    // under /System but are ordinary apps the user can quit.
+    if lower.contains("/applications/") && lower.contains(".app") {
+        return false;
+    }
     [
         "/system/",
         "/usr/libexec/",
@@ -329,6 +334,12 @@ mod tests {
         )));
         assert!(looks_like_system(Some(r"C:\Windows\System32\svchost.exe")));
         assert!(!looks_like_system(Some("/Applications/Slack.app")));
+        assert!(!looks_like_system(Some(
+            "/System/Applications/Music.app/Contents/MacOS/Music"
+        )));
+        assert!(!looks_like_system(Some(
+            "/System/Volumes/Preboot/Cryptexes/App/System/Applications/Safari.app/Contents/MacOS/Safari"
+        )));
         assert!(!looks_like_system(None));
     }
 }

@@ -22,3 +22,9 @@
    time; the guard refuses if they no longer match.
 8. **Knowledge is data**, guard is code: `processes.toml` can mark a process
    `never`, but it can't allow quitting anything the Rust denylist refuses.
+9. **Apple's own apps are ordinary apps.** Music, Photos, Terminal and Safari
+   (inside its cryptex) live under `/System/…/Applications/`; they're not
+   treated as system folders.
+10. **Guard order:** itself → core system list → started memwise → other user
+    → system folder → policy. The core list is checked before "started
+    memwise" so `launchd` is reported as system, not as memwise's parent.
